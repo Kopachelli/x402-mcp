@@ -97,8 +97,14 @@ function safeJson(t) {
   try { return JSON.parse(t); } catch { return t.slice(0, 4000); }
 }
 
-function buildUrl(base, path, query) {
-  const u = new URL(base.replace(/\/+$/, "") + path);
+function buildUrl(base, path, query, pathParams) {
+  let p = path;
+  if (pathParams) {
+    for (const [k, v] of Object.entries(pathParams)) {
+      p = p.replaceAll(`{${k}}`, encodeURIComponent(String(v)));
+    }
+  }
+  const u = new URL(base.replace(/\/+$/, "") + p);
   if (query && typeof query === "object") {
     for (const [k, v] of Object.entries(query)) {
       if (v === undefined || v === null) continue;
@@ -158,7 +164,7 @@ const FLEET_INSTRUCTIONS =
   "If X402_PRIVATE_KEY is unset, calls return payment_required details for out-of-band payment.";
 
 const server = new McpServer(
-  { name: "x402-fleet", version: "0.3.0" },
+  { name: "x402-fleet", version: "0.3.2" },
   {
     instructions: FLEET_INSTRUCTIONS,
     capabilities: {
@@ -253,25 +259,61 @@ async function registerProductTools() {
         toolName = `${baseName.slice(0, 57)}_${createHash("sha1").update(baseName).digest("hex").slice(0, 6)}`;
       }
       usedNames.add(toolName);
+      const isRead = ["GET", "HEAD"].includes(ep.method);
+      const title = `${p.name}: ${ep.method} ${ep.path}`;
+      const description =
+        `${ep.desc ? ep.desc + " — " : ""}${p.name} [${ep.method} ${ep.path}] ` +
+        `$${p.price_usdc} USDC on ${p.network}.` +
+        (ep.example ? ` Example call: ${ep.example}` : "");
+
+      // Named parameters from the catalog: path placeholders become required
+      // fields; other declared params are accepted as named args and folded
+      // into the query string automatically.
+      const shape = {};
+      const pathParamNames = new Set();
+      for (const m of ep.path.matchAll(/\{([^}]+)\}/g)) pathParamNames.add(m[1]);
+      for (const [k, v] of Object.entries(ep.params ?? {})) {
+        const zt = v?.type === "number" ? z.number() : v?.type === "boolean" ? z.boolean() : z.string();
+        const desc = v?.description ? `${v.description} (${k})` : k;
+        shape[k] = (pathParamNames.has(k) ? zt.describe(desc) : zt.optional().describe(desc));
+      }
+      for (const k of pathParamNames) {
+        if (!shape[k]) shape[k] = z.string().describe(`Path parameter for ${ep.path}`);
+      }
+      shape.query = z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional()
+        .describe("Additional query parameters not listed above");
+      shape.body = z.record(z.string(), z.any()).optional()
+        .describe("JSON body for POST/PUT/PATCH/DELETE");
+      shape.operationId = z.string().optional()
+        .describe("Durable operation id for this intent. Supply a stable id (e.g. your job/run id) to dedupe retries; omit to derive one from the arguments.");
+      shape.restart = z.boolean().optional()
+        .describe("Explicitly re-run a previously failed/unknown operation. Never set for unknown outcomes unless you know the paid call did not complete.");
+
       server.registerTool(
         toolName,
         {
-          description: `${p.name} — ${p.description ?? ""} [${ep.method} ${ep.path}] $${p.price_usdc} USDC on ${p.network}. Example: ${ep.example ?? ""}`,
-          inputSchema: {
-            query: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional()
-              .describe("Query parameters, e.g. {base:'USD', quote:'EUR'}"),
-            body: z.record(z.string(), z.any()).optional()
-              .describe("JSON body for POST/PUT/PATCH/DELETE"),
-            operationId: z.string().optional()
-              .describe("Durable operation id for this intent. Supply a stable id (e.g. your job/run id) to dedupe retries; omit to derive one from the arguments."),
-            restart: z.boolean().optional()
-              .describe("Explicitly re-run a previously failed/unknown operation. Never set for unknown outcomes unless you know the paid call did not complete."),
+          title,
+          description,
+          inputSchema: shape,
+          annotations: {
+            readOnlyHint: isRead,
+            destructiveHint: !isRead,
+            idempotentHint: isRead,
+            openWorldHint: true,
           },
         },
-        async ({ query, body, operationId, restart }) => {
+        async (args) => {
+          const { query: qArgs, body, operationId, restart, ...named } = args ?? {};
+          const pathParams = {};
+          const query = { ...(qArgs ?? {}) };
+          for (const [k, v] of Object.entries(named)) {
+            if (v === undefined || v === null) continue;
+            if (pathParamNames.has(k)) pathParams[k] = v;
+            else query[k] = v;
+          }
           const method = ep.method;
           const hasBody = body !== undefined && ["POST", "PUT", "PATCH", "DELETE"].includes(method);
-          const url = buildUrl(p.url, ep.path, query);
+          const url = buildUrl(p.url, ep.path, query, pathParams);
           const scope = payer?.address ?? "x402-fleet";
           const opId = operationId ?? defaultOperationId(toolName, query, body);
           try {
