@@ -4,6 +4,10 @@
 
 [![mcprush](https://img.shields.io/endpoint?url=https%3A%2F%2Fmcprush.com%2Fbadge%2Fkopachelli-x402-api-fleet-mcp%2Fshields.json)](https://mcprush.com/to/kopachelli-x402-api-fleet-mcp?ref=badge)
 
+[![Glama](https://glama.ai/mcp/servers/Kopachelli/x402-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Kopachelli/x402-mcp)
+
+Also listed on [FiatDock](https://fiatdock.com/service/svc_c248f4bb-57b7-4736-9722-93b386ec21e1) — the x402-native MCP marketplace.
+
 MCP (Model Context Protocol) server exposing the Kopachelli x402 paid-API fleet as tools.
 Works with Claude Desktop, Cursor, Devin, and any stdio MCP client.
 
