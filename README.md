@@ -2,6 +2,8 @@
 
 <a href="https://mcprush.com/kopachelli/kopachelli-x402-api-fleet-mcp"><img width="380" height="200" src="https://mcprush.com/badge/kopachelli-x402-api-fleet-mcp/card.svg" alt="Kopachelli x402 API Fleet MCP server" loading="lazy" /></a>
 
+[![mcprush](https://img.shields.io/endpoint?url=https%3A%2F%2Fmcprush.com%2Fbadge%2Fkopachelli-x402-api-fleet-mcp%2Fshields.json)](https://mcprush.com/to/kopachelli-x402-api-fleet-mcp?ref=badge)
+
 MCP (Model Context Protocol) server exposing the Kopachelli x402 paid-API fleet as tools.
 Works with Claude Desktop, Cursor, Devin, and any stdio MCP client.
 
