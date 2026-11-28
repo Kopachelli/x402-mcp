@@ -27,19 +27,24 @@ const poll = setInterval(() => {
     clearInterval(poll); clearTimeout(timer);
 
     const tools = msg.result?.tools ?? [];
-    if (tools.length < 1000) fail(`expected >1000 tools, got ${tools.length}`);
+    if (tools.length < 50 || tools.length > 300) fail(`expected 50-300 tools (collapsed surface), got ${tools.length}`);
 
     const catalog = tools.find((t) => t.name === "x402_catalog");
     if (!catalog) fail("x402_catalog tool missing");
+    const call = tools.find((t) => t.name === "x402_call");
+    if (!call) fail("x402_call router tool missing");
+    for (const f of ["product", "endpoint", "args"]) {
+      if (!call.inputSchema?.properties?.[f]) fail(`x402_call missing arg ${f}`);
+    }
 
-    // Every generated tool must have title, description, inputSchema, annotations.
-    const generated = tools.filter((t) => t.name.startsWith("x402_") && t.name !== "x402_catalog");
+    // Spec products collapse into x402_call; curated products keep tools.
+    const generated = tools.filter((t) => t.name.startsWith("x402_") && !["x402_catalog", "x402_call"].includes(t.name));
     const bad = generated.find((t) => !t.title || !t.description || !t.inputSchema || !t.annotations);
     if (bad) fail(`tool ${bad.name} missing title/description/inputSchema/annotations`);
 
     // Path-param tools must declare their params as required properties.
     const withPath = generated.filter((t) => t.inputSchema?.required?.length > 0);
-    if (withPath.length < 100) fail(`only ${withPath.length} tools declare required path params`);
+    if (withPath.length < 10) fail(`only ${withPath.length} tools declare required path params`);
     const sample = withPath[0];
     for (const req of sample.inputSchema.required) {
       if (!sample.inputSchema.properties?.[req]?.description) {
