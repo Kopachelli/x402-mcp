@@ -13,7 +13,10 @@ Works with Claude Desktop, Cursor, Devin, and any stdio MCP client.
 - `x402_<product>_<method>_<path>` — one tool per paid endpoint, generated live
   from `https://x402-catalog.kopachelli.workers.dev/v1/catalog` (5-min cache).
 
-Tool args: `query` (object → URL params) and `body` (object → JSON body).
+Tool args: path parameters are exposed as named arguments (e.g. `lat`, `lon`),
+other declared params fold into the query string automatically, plus `query`
+(object → extra URL params), `body` (object → JSON body), `operationId`, and
+`restart` for the durable operation ledger.
 
 ## Payment modes
 
