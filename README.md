@@ -8,7 +8,7 @@
 
 [![Glama](https://glama.ai/mcp/servers/Kopachelli/x402-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Kopachelli/x402-mcp)
 
-Also listed on [FiatDock](https://fiatdock.com/service/svc_c248f4bb-57b7-4736-9722-93b386ec21e1) — the x402-native MCP marketplace.
+Also listed on [FiatDock](https://fiatdock.com/service/svc_c248f4bb-57b7-4736-9722-93b386ec21e1) — the x402-native MCP marketplace — and [MCP Server Hub](https://mcpserverhub.com).
 
 MCP (Model Context Protocol) server exposing the Kopachelli x402 paid-API fleet as tools.
 Works with Claude Desktop, Cursor, Devin, and any stdio MCP client.
