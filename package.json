@@ -2,7 +2,7 @@
   "name": "@kopachelli/x402-mcp",
   "version": "0.4.1",
   "mcpName": "io.github.Kopachelli/x402-mcp",
-  "description": "MCP server exposing the Kopachelli x402 paid-API fleet: 487 pay-per-call data APIs (1,391 endpoints — government open data, scientific APIs, finance, weather, geocoding) plus premium deep-research tiers, payable in USDC on Base/Polygon/Arbitrum/World Chain.",
+  "description": "MCP server exposing the Kopachelli x402 paid-API fleet: 486 pay-per-call data APIs (1,528 endpoints — government open data, scientific APIs, finance, weather, geocoding) plus premium deep-research tiers, payable in USDC on Base/Polygon/Arbitrum/World Chain.",
   "type": "module",
   "bin": {
     "x402-mcp": "index.mjs"
