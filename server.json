@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Kopachelli/x402-mcp",
   "title": "Kopachelli x402 API Fleet",
-  "description": "Paid data APIs (weather, finance, geo, AI) via USDC x402 micropayments.",
-  "version": "0.4.1",
+  "description": "476 paid data API products (1,513 endpoints), including premium multi-source intelligence bundles, via USDC x402 micropayments.",
+  "version": "0.5.0",
   "websiteUrl": "https://github.com/Kopachelli/x402-mcp",
   "repository": {
     "url": "https://github.com/Kopachelli/x402-mcp",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "@kopachelli/x402-mcp",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "transport": {
         "type": "stdio"
       },

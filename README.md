@@ -19,10 +19,19 @@ Works with Claude Desktop, Cursor, Devin, and any stdio MCP client.
 - `x402_<product>_<method>_<path>` — one tool per paid endpoint, generated live
   from `https://x402-catalog.kopachelli.workers.dev/v1/catalog` (5-min cache).
 
-Tool args: path parameters are exposed as named arguments (e.g. `lat`, `lon`),
-other declared params fold into the query string automatically, plus `query`
-(object → extra URL params), `body` (object → JSON body), `operationId`, and
-`restart` for the durable operation ledger.
+Tool args: path parameters are exposed as named arguments (e.g. `lat`, `lon`).
+For GET endpoints, other declared params fold into the query string automatically;
+for POST/PUT/PATCH/DELETE endpoints, declared params become first-class JSON body
+fields (including array/object inputs such as the premium `brief` bundles). Every
+tool also accepts `query` (object → extra URL params), `body` (object → additional
+or overriding JSON body fields), `operationId`, and `restart` for the durable
+operation ledger.
+
+
+Premium discovery now includes eight multi-source `brief` bundles ($0.05-$0.25):
+chain-state, rates-fx, token-liquidity, local-conditions, prediction-markets,
+news-compare, watchlist-scan, and second-opinion. Their inputs are exposed
+directly as typed MCP arguments once the catalog cache refreshes.
 
 ## Payment modes
 
@@ -31,8 +40,10 @@ other declared params fold into the query string automatically, plus `query`
 | Catalog | (none) | Calls return HTTP 402 `payment_required` details for out-of-band payment |
 | Auto-pay | `X402_PRIVATE_KEY` | Signs EIP-712 authorization per call, pays via facilitator, returns result + settlement tx |
 
-**Testnet only by default** (`eip155:84532`, worthless faucet USDC).
-For mainnet set `X402_NETWORK=eip155:8453` — real USDC will be spent.
+**Mainnet Base by default** (`eip155:8453`) because the fleet is a production
+mainnet deployment. If `X402_PRIVATE_KEY` is set, real USDC will be spent. A
+testnet network such as `eip155:84532` only works against separate testnet
+deployments; it cannot pay these production endpoints.
 
 ## Client config (Claude Desktop / Cursor / Devin)
 
@@ -43,14 +54,14 @@ For mainnet set `X402_NETWORK=eip155:8453` — real USDC will be spent.
       "command": "node",
       "args": ["F:/x402/x402-mcp/index.mjs"],
       "env": {
-        "X402_PRIVATE_KEY": "0x...testnet-key..."
+        "X402_PRIVATE_KEY": "0x...mainnet-key-real-usdc..."
       }
     }
   }
 }
 ```
 
-Omit `X402_PRIVATE_KEY` for catalog-only mode.
+Omit `X402_PRIVATE_KEY` for catalog-only mode. Never configure a mainnet key unless you intend the client to spend real USDC per call.
 
 ## Operation ledger (v0.2.0)
 

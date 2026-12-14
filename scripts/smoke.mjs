@@ -52,6 +52,24 @@ const poll = setInterval(() => {
       }
     }
 
+    // Premium brief bundles must expose POST body fields as first-class tool
+    // inputs, including array-valued parameters.
+    const newsBundle = tools.find((t) => t.name === "x402_brief_post_v1_bundles_news_compare");
+    if (!newsBundle) fail("brief news-compare bundle tool missing");
+    if (!newsBundle.description?.includes("$0.08")) fail("news-compare bundle missing exact endpoint price in description");
+    for (const f of ["q", "languages", "body"]) {
+      if (!newsBundle.inputSchema?.properties?.[f]) fail(`news-compare bundle missing input ${f}`);
+    }
+    for (const f of ["q", "languages"]) {
+      if (!newsBundle.inputSchema?.required?.includes(f)) fail(`news-compare bundle input ${f} is not required`);
+    }
+    if (newsBundle.inputSchema.properties.languages.type !== "array") fail("news-compare languages input is not an array");
+    const watchlist = tools.find((t) => t.name === "x402_brief_post_v1_bundles_watchlist_scan");
+    if (!watchlist) fail("brief watchlist-scan bundle tool missing");
+    if (!watchlist.inputSchema?.properties?.prediction_queries || !watchlist.inputSchema?.properties?.news_queries) {
+      fail("watchlist-scan bundle missing array inputs");
+    }
+
     const ro = generated.filter((t) => t.annotations?.readOnlyHint === true).length;
     console.log(`SMOKE OK: ${tools.length} tools, ${generated.length} generated, ${withPath.length} with required params, ${ro} read-only`);
     child.kill();
