@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Kopachelli/x402-mcp",
   "title": "Kopachelli x402 API Fleet",
-  "description": "476 paid API products and premium multi-source bundles via USDC x402 micropayments.",
+  "description": "Search 476 paid API products, premium bundles, and cost guardrails via USDC x402 micropayments.",
   "version": "0.5.0",
   "websiteUrl": "https://github.com/Kopachelli/x402-mcp",
   "repository": {
@@ -35,6 +35,22 @@
           "format": "string",
           "name": "X402_NETWORK",
           "default": "eip155:8453"
+        },
+        {
+          "description": "Optional maximum USDC price allowed for one paid call. The exact HTTP 402 quote is checked before any payment signature is created.",
+          "isSecret": false,
+          "isRequired": false,
+          "format": "string",
+          "name": "X402_MAX_USDC_PER_CALL",
+          "default": ""
+        },
+        {
+          "description": "Optional conservative daily USDC budget for payment attempts, reset at UTC midnight.",
+          "isSecret": false,
+          "isRequired": false,
+          "format": "string",
+          "name": "X402_DAILY_BUDGET_USDC",
+          "default": ""
         }
       ]
     }

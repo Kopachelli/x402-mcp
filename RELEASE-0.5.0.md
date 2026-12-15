@@ -2,6 +2,8 @@
 
 These commands are for Windows Git Bash from the maintainer machine. They publish real package/registry metadata, but they do not make x402 payments.
 
+Release highlights now included in 0.5.0: compact job-based catalog search, `x402_budget`, optional per-call/daily spending guardrails, exact HTTP 402 quote metadata in `x402_cost`, and structured payment-requirement details in no-key catalog mode.
+
 ## 1. Preflight
 
 ```bash
@@ -18,7 +20,7 @@ npm publish --access public --dry-run
 Expected smoke result includes:
 
 ```text
-SMOKE OK: 149 tools, 147 generated, 32 with required params, 91 read-only
+SMOKE OK: 151 tools, 147 generated, 32 with required params, 91 read-only, catalog search + budget verified
 ```
 
 Expected dry-run tarball contents are exactly:

@@ -15,7 +15,9 @@ Works with Claude Desktop, Cursor, Devin, and any stdio MCP client.
 
 ## Tools
 
-- `x402_catalog` — list all products, prices, endpoints
+- `x402_catalog_search` — search endpoints by job/data need; use this first
+- `x402_budget` — show local spending guardrails and conservative reserved spend
+- `x402_catalog` — list all products, prices, endpoints (large; use only when search is insufficient)
 - `x402_<product>_<method>_<path>` — one tool per paid endpoint, generated live
   from `https://x402-catalog.kopachelli.workers.dev/v1/catalog` (5-min cache).
 
@@ -41,11 +43,22 @@ directly as typed MCP arguments once the catalog cache refreshes.
 |---|---|---|
 | Catalog | (none) | Calls return HTTP 402 `payment_required` details for out-of-band payment |
 | Auto-pay | `X402_PRIVATE_KEY` | Signs EIP-712 authorization per call, pays via facilitator, returns result + settlement tx |
+| Guardrails | `X402_MAX_USDC_PER_CALL`, `X402_DAILY_BUDGET_USDC` | Optional local caps checked against the exact HTTP 402 amount before anything is signed |
 
 **Mainnet Base by default** (`eip155:8453`) because the fleet is a production
 mainnet deployment. If `X402_PRIVATE_KEY` is set, real USDC will be spent. A
 testnet network such as `eip155:84532` only works against separate testnet
 deployments; it cannot pay these production endpoints.
+
+Every call response includes `x402_cost`: quoted USDC, charged USDC when settled,
+atomic amounts, settlement status, network, payer, and transaction hash. The quoted
+amount comes from the live HTTP 402 challenge when available, so dynamic or
+range-priced endpoints still report their exact price before payment. `x402_budget`
+shows the configured caps and conservative same-day reservation total. Reservations
+are recorded before payment-capable calls and can overstate settled spend, but they
+never intentionally exceed a configured cap. Guardrail values are decimal USDC
+(for example `0.05`); invalid values fail server startup rather than silently
+disabling protection.
 
 ## Client config (Claude Desktop / Cursor / Devin)
 
