@@ -19,6 +19,8 @@ Works with Claude Desktop, Cursor, Devin, and any stdio MCP client.
 - `x402_<product>_<method>_<path>` — one tool per paid endpoint, generated live
   from `https://x402-catalog.kopachelli.workers.dev/v1/catalog` (5-min cache).
 
+Public product documentation: <https://github.com/Kopachelli/x402-fleet-docs>
+
 Tool args: path parameters are exposed as named arguments (e.g. `lat`, `lon`).
 For GET endpoints, other declared params fold into the query string automatically;
 for POST/PUT/PATCH/DELETE endpoints, declared params become first-class JSON body
