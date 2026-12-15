@@ -111,7 +111,7 @@ const poll = setInterval(() => {
 
     if (msg.id === 3) {
       const out = parseToolJson(msg, "x402_catalog_search");
-      if (!Array.isArray(out.hits) || out.count < 1) fail("catalog search returned no hits for prediction markets");
+      if (!Array.isArray(out.hits) || out.count < 1 || out.total_matches < out.count) fail("catalog search returned no hits or an inconsistent total for prediction markets");
       const hit = out.hits[0];
       if (!hit.product?.name || !hit.endpoint?.path || !hit.endpoint?.price_usdc || !hit.endpoint?.price_type) fail("catalog search hit lacks product, endpoint path, price, or price type");
       if (!out.usage?.includes("x402_call")) fail("catalog search lacks usage guidance");

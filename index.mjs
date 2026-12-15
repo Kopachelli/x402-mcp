@@ -121,7 +121,7 @@ function searchCatalogProducts(products, q, limit = 10, category) {
     }
   }
   hits.sort((a, b) => b.score - a.score || a.product.name.localeCompare(b.product.name) || a.endpoint.path.localeCompare(b.endpoint.path));
-  return { tokens, hits: hits.slice(0, limit) };
+  return { tokens, hits: hits.slice(0, limit), total_matches: hits.length };
 }
 
 // --- cost and local budget guard ---
@@ -445,11 +445,14 @@ server.registerTool(
   },
   async ({ q, limit, category }) => {
     const products = await getCatalog();
-    const { tokens, hits } = searchCatalogProducts(products, q, limit ?? 10, category);
+    const effectiveLimit = limit ?? 10;
+    const { tokens, hits, total_matches } = searchCatalogProducts(products, q, effectiveLimit, category);
     return { content: [{ type: "text", text: JSON.stringify({
       q,
       tokens,
       count: hits.length,
+      total_matches,
+      limit: effectiveLimit,
       hits,
       usage: "For specfleet hits call x402_call with product, endpoint, and args. For dedicated products prefer the generated x402_<product> tool. Discovery is free; payment occurs only when calling the selected endpoint.",
     }, null, 2) }] };
