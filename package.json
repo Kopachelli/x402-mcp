@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Kopachelli/x402-mcp"
+    "url": "git+https://github.com/Kopachelli/x402-mcp.git"
   },
   "engines": {
     "node": ">=22.13"
