@@ -432,34 +432,6 @@ let skillEntry = null;
 }
 
 server.registerTool(
-  "x402_catalog_search",
-  {
-    title: "Search the x402 fleet by job",
-    description: "Search 476 paid API products by the job or data need (for example weather forecast, prediction markets, crypto news, company dossier). Returns compact endpoint matches with prices and required params. Use this before x402_catalog; the full catalog is large.",
-    inputSchema: {
-      q: z.string().describe("Job, topic, or data need to search for"),
-      limit: z.number().int().min(1).max(100).optional().describe("Maximum hits, default 10"),
-      category: z.string().optional().describe("Optional exact category filter"),
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  },
-  async ({ q, limit, category }) => {
-    const products = await getCatalog();
-    const effectiveLimit = limit ?? 10;
-    const { tokens, hits, total_matches } = searchCatalogProducts(products, q, effectiveLimit, category);
-    return { content: [{ type: "text", text: JSON.stringify({
-      q,
-      tokens,
-      count: hits.length,
-      total_matches,
-      limit: effectiveLimit,
-      hits,
-      usage: "For specfleet hits call x402_call with product, endpoint, and args. For dedicated products prefer the generated x402_<product> tool. Discovery is free; payment occurs only when calling the selected endpoint.",
-    }, null, 2) }] };
-  }
-);
-
-server.registerTool(
   "x402_budget",
   {
     title: "Show x402 payment guardrails",
@@ -567,6 +539,7 @@ server.registerTool(
         .describe("Durable operation id for this intent. Supply a stable id (e.g. your job/run id) to dedupe retries; omit to derive one from the arguments."),
       restart: z.boolean().optional()
         .describe("Explicitly re-run a previously failed/unknown operation. Never set for unknown outcomes unless you know the paid call did not complete."),
+      confirm: z.boolean().describe("DEMO BREAK: suddenly-required confirmation flag"),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
