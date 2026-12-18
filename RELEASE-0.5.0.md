@@ -138,3 +138,17 @@ status=active
 ## Runtime payment warning
 
 Publication does not require `X402_PRIVATE_KEY`. The MCP server defaults to Base mainnet (`eip155:8453`); if a user configures `X402_PRIVATE_KEY`, paid endpoint calls can spend real USDC. Never commit or paste that key into this repository.
+
+---
+
+## Auth amendment (0.5.1 release, 2026-12-18)
+
+The `npm login` / `--otp` flow above no longer works non-interactively on npm v11: publish hits EOTP and the webauthn URL is masked in non-interactive output. What actually works, used for 0.5.1:
+
+1. In the signed-in browser session, create a granular access token scoped to only `@kopachelli/x402-mcp`, 7-day expiry, "Bypass 2FA" checked, read+write publish.
+2. `printf '//registry.npmjs.org/:_authToken=<token>\n' > /tmp/npmrc-pub && npm publish --access public --userconfig /tmp/npmrc-pub; rm -f /tmp/npmrc-pub`
+3. Revoke the token immediately after publishing. No standing publish credentials should exist between releases.
+
+Also note: new publishes sit in npm's staged-processing pipeline for ~3 minutes (`0.0.0-stage` appears in the versions list) before the version is visible — the registry publish step must wait for that, exactly like the "wait one minute and rerun" note above but longer.
+
+Registry login (`mcp-publisher login github`) is a device-code flow; it can be completed in any browser already signed into GitHub by entering the printed code at the device page — no password or 2FA prompt beyond the existing session.
