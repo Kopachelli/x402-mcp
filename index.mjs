@@ -315,6 +315,34 @@ const LEDGER_PATH = process.env.X402_LEDGER_PATH ?? join(homedir(), ".x402-mcp",
 mkdirSync(dirname(LEDGER_PATH), { recursive: true });
 const ledger = createLedger({ store: new SqliteStore(LEDGER_PATH), leaseMs: 120_000 });
 
+// Advisory journal mapping operationId -> human-readable call details.
+// The ledger stores only input fingerprints by design, so without this
+// there is no way to say WHAT an unresolved operation was. Append-only
+// and best-effort: a journal failure must never break a payment call.
+const OPS_JOURNAL_PATH = process.env.X402_OPS_JOURNAL_PATH ?? join(homedir(), ".x402-mcp", "ops-journal.jsonl");
+
+function recordOpIntent({ operationId, toolName, product, method, path, priceUsdc }) {
+  try {
+    appendFileSync(OPS_JOURNAL_PATH, JSON.stringify({
+      ts: new Date().toISOString(), operationId, tool: toolName, product,
+      endpoint: `${method} ${path}`, price_usdc: priceUsdc ?? null,
+    }) + "\n");
+  } catch { /* advisory only — never block a payment flow */ }
+}
+
+function readOpJournal() {
+  const map = new Map();
+  if (!existsSync(OPS_JOURNAL_PATH)) return map;
+  for (const line of readFileSync(OPS_JOURNAL_PATH, "utf8").split(/\r?\n/)) {
+    if (!line) continue;
+    try {
+      const x = JSON.parse(line);
+      if (x?.operationId) map.set(x.operationId, x);
+    } catch { /* skip corrupt lines */ }
+  }
+  return map;
+}
+
 const ledgerAdapter = {
   async run(ctx, { url, method, query, body }, paymentHooks) {
     try {
@@ -471,6 +499,48 @@ server.registerTool(
 );
 
 server.registerTool(
+  "x402_reconcile",
+  {
+    title: "Review unresolved paid operations",
+    description: "List paid operations whose outcome is unknown or whose attempt expired before completion — payment may have settled without a recorded result. Read-only: shows operationId, what was called, price, age. Re-calling a listed operation with the same arguments is always safe (the ledger replays, never pays twice); re-issue with restart:true ONLY if you are certain no payment settled.",
+    inputSchema: {
+      limit: z.number().int().min(1).max(100).optional().describe("Maximum operations to return, default 20"),
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  async ({ limit }) => {
+    const cap = limit ?? 20;
+    let ops;
+    try {
+      ops = await ledger.unresolved();
+    } catch (e) {
+      return { content: [{ type: "text", text: JSON.stringify({ error: `reconciliation unavailable: ${e?.message ?? e}` }) }], isError: true };
+    }
+    const journal = readOpJournal();
+    const now = Date.now();
+    const items = ops.slice(0, cap).map((op) => {
+      const j = journal.get(op.operationId);
+      return {
+        operationId: op.operationId,
+        status: op.status,
+        age_minutes: Math.round(((now - op.createdAt) / 60000) * 10) / 10,
+        created: new Date(op.createdAt).toISOString(),
+        ...(j
+          ? { product: j.product, endpoint: j.endpoint, price_usdc: j.price_usdc }
+          : { details: "no journal entry — predates the journal or journal unavailable; the operationId is all you have" }),
+        error: op.error?.message ?? null,
+      };
+    });
+    return { content: [{ type: "text", text: JSON.stringify({
+      unresolved_count: ops.length,
+      showing: items.length,
+      operations: items,
+      guidance: "unknown = the paid request may have completed but its response was lost; expired-pending = the attempt likely died mid-flight. Re-calling with the same arguments never pays twice — the ledger replays the recorded outcome. restart:true re-executes and can spend again: use it only when you are certain no payment settled.",
+    }, null, 2) }] };
+  }
+);
+
+server.registerTool(
   "x402_catalog",
   {
     title: "List the full x402 fleet catalog",
@@ -513,6 +583,7 @@ async function executePaid({ toolName, p, method, path, pathParams, query, body,
       ...ledgerAdapter,
       run: (ctx, input) => ledgerAdapter.run(ctx, input, paymentHooks),
     };
+    recordOpIntent({ operationId: opId, toolName, product: p.name, method, path, priceUsdc });
     const outcome = await ledger.execute({
       scope,
       operationId: opId,
