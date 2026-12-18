@@ -1,6 +1,6 @@
 {
   "name": "@kopachelli/x402-mcp",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "mcpName": "io.github.Kopachelli/x402-mcp",
   "description": "MCP server for searching and calling the Kopachelli x402 paid-API fleet: 476 pay-per-call API products, premium bundles, explicit cost metadata, budget guardrails, and USDC payment on Base/Polygon/Arbitrum/World Chain.",
   "type": "module",

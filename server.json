@@ -3,7 +3,7 @@
   "name": "io.github.Kopachelli/x402-mcp",
   "title": "Kopachelli x402 API Fleet",
   "description": "Search 476 paid API products, premium bundles, and cost guardrails via USDC x402 micropayments.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "websiteUrl": "https://github.com/Kopachelli/x402-mcp",
   "repository": {
     "url": "https://github.com/Kopachelli/x402-mcp",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "@kopachelli/x402-mcp",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "transport": {
         "type": "stdio"
       },
