@@ -1,0 +1,68 @@
+# PR contract check: captures tools/list from the merge base and the PR
+# head over stdio and diffs them with schema-conformance. The log shows
+# every contract change with its client-impact severity; the build fails
+# on breaking changes. Snapshots and the diff upload as an artifact.
+#
+# Note: part of the tool surface is generated from the live fleet catalog
+# at server start. Base and head capture within minutes of each other
+# against the same catalog, so catalog drift cancels out — what remains is
+# what this PR actually changes.
+
+name: Tool contract
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  SCC: ${{ github.workspace }}/scc/node_modules/schema-conformance/examples
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install schema-conformance
+        run: npm i --prefix "${{ github.workspace }}/scc" --no-save schema-conformance@0.3
+
+      # ---------- PR head ----------
+      - uses: actions/checkout@v4
+        with:
+          path: head
+
+      - name: Install head deps
+        run: |
+          cd head
+          npm ci
+
+      - name: Capture head tools/list
+        run: node "$SCC/capture-tool-list.mjs" -- node head/index.mjs > head-tools.json
+
+      # ---------- merge base ----------
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Install base deps
+        run: |
+          cd base
+          npm ci
+
+      - name: Capture base tools/list
+        run: node "$SCC/capture-tool-list.mjs" -- node base/index.mjs > base-tools.json
+
+      # ---------- diff ----------
+      - name: Diff the contract
+        run: node "$SCC/tool-contract-pr-check.mjs" base-tools.json head-tools.json | tee contract-diff.txt
+
+      - name: Upload snapshots and diff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tool-contracts
+          path: |
+            base-tools.json
+            head-tools.json
+            contract-diff.txt
+          retention-days: 30
