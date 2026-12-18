@@ -473,8 +473,10 @@ server.registerTool(
 server.registerTool(
   "x402_catalog",
   {
+    title: "List the full x402 fleet catalog",
     description: "List all paid x402 API products (name, URL, price, endpoints).",
     inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   async () => {
     const products = await getCatalog();
