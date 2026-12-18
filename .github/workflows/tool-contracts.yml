@@ -54,7 +54,11 @@ jobs:
 
       # ---------- diff ----------
       - name: Diff the contract
-        run: node "$SCC/tool-contract-pr-check.mjs" base-tools.json head-tools.json | tee contract-diff.txt
+        run: |
+          status=0
+          node "$SCC/tool-contract-pr-check.mjs" base-tools.json head-tools.json > contract-diff.txt 2>&1 || status=$?
+          cat contract-diff.txt
+          exit $status
 
       - name: Upload snapshots and diff
         if: always()
